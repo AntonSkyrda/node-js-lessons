@@ -1,4 +1,8 @@
-import { IUser, IUserDTO } from "../interfaces/user.interface";
+import {
+    IUser,
+    IUserCreateDTO,
+    IUserUpdateDTO,
+} from "../interfaces/user.interface";
 import { User } from "../models/user.model";
 
 class UserRepository {
@@ -10,8 +14,19 @@ class UserRepository {
         return User.findById(userId);
     }
 
-    public create(user: IUserDTO): Promise<IUser> {
+    public create(user: IUserCreateDTO): Promise<IUser> {
         return User.create(user);
+    }
+
+    public updateById(userId: string, user: IUserUpdateDTO): Promise<IUser> {
+        return User.findByIdAndUpdate(userId, user, { new: true });
+    }
+    public deleteById(userId: string): Promise<IUser> {
+        return User.findByIdAndDelete(userId);
+    }
+
+    public getByEmail(email: string): Promise<IUser> {
+        return User.findOne({ email });
     }
 }
 
