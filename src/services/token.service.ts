@@ -4,6 +4,7 @@ import { config } from "../configs/config";
 import { StatusCodes } from "../enums/status-codes.enum";
 import { ApiError } from "../errors/api.errors";
 import { ITokenPair, ITokenPayload } from "../interfaces/token.interface";
+import { tokenRepository } from "../repository/token.repository";
 
 class TokenService {
     public generateTokens(payload: ITokenPayload): ITokenPair {
@@ -45,6 +46,16 @@ class TokenService {
         } catch (err) {
             throw new ApiError("Invalid token", StatusCodes.UNAUTHORIZED);
         }
+    }
+
+    public async isTokenExists(
+        token: string,
+        type: "accessToken" | "refreshToken",
+    ): Promise<boolean> {
+        const iTokenPromise = await tokenRepository.findByParams({
+            [type]: token,
+        });
+        return !!iTokenPromise;
     }
 }
 

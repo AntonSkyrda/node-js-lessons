@@ -1,5 +1,6 @@
 import { StatusCodes } from "../enums/status-codes.enum";
 import { ApiError } from "../errors/api.errors";
+import { IAuth } from "../interfaces/auth.interface";
 import { ITokenPair } from "../interfaces/token.interface";
 import { IUser, IUserCreateDTO } from "../interfaces/user.interface";
 import { tokenRepository } from "../repository/token.repository";
@@ -24,9 +25,17 @@ class AuthService {
     }
 
     public async signIn(
-        dto: any,
+        dto: IAuth,
     ): Promise<{ user: IUser; tokens: ITokenPair }> {
         const user = await userRepository.getByEmail(dto.email);
+
+        if (!user) {
+            throw new ApiError(
+                "Invalid email or password",
+                StatusCodes.UNAUTHORIZED,
+            );
+        }
+
         const isValidPassword = await passwordService.comperePassword(
             dto.password,
             user.password,
