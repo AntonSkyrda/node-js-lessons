@@ -24,27 +24,27 @@ class UserService {
         return userRepository.create(user);
     }
 
-    public async updateById(
+    public async update(
         userId: string,
-        user: IUserUpdateDTO,
+        userData: IUserUpdateDTO,
     ): Promise<IUser> {
-        const data = userRepository.getById(userId);
-        if (!data) {
+        const user = await userRepository.update(userId, userData);
+        if (!user) {
             throw new ApiError("User not found", StatusCodes.NOT_FOUND);
         }
-        return await userRepository.updateById(userId, user);
+        return await userRepository.update(userId, userData);
     }
 
-    public async deleteById(userId: string): Promise<void> {
-        const data = userRepository.getById(userId);
-        if (!data) {
+    public async delete(userId: string): Promise<void> {
+        const user = await userRepository.getById(userId);
+        if (!user) {
             throw new ApiError("User not found", StatusCodes.NOT_FOUND);
         }
-        await userRepository.deleteById(userId);
+        await userRepository.delete(userId);
     }
 
     public async isEmailUnique(email: string): Promise<void> {
-        const user = userRepository.getByEmail(email);
+        const user = await userRepository.getByEmail(email);
 
         if (user) {
             throw new ApiError(
@@ -52,6 +52,19 @@ class UserService {
                 StatusCodes.BAD_REQUEST,
             );
         }
+    }
+
+    public async isActive(id: string): Promise<boolean> {
+        const user = await this.getById(id);
+        return user.isActive;
+    }
+
+    public blockUer(userId: string): Promise<IUser> {
+        return userRepository.blockUser(userId);
+    }
+
+    public unblockUer(userId: string): Promise<IUser> {
+        return userRepository.unblockUser(userId);
     }
 }
 

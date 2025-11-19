@@ -18,15 +18,32 @@ class UserRepository {
         return User.create(user);
     }
 
-    public updateById(userId: string, user: IUserUpdateDTO): Promise<IUser> {
-        return User.findByIdAndUpdate(userId, user, { new: true });
+    public update(userId: string, userData: IUserUpdateDTO): Promise<IUser> {
+        return User.findByIdAndUpdate(userId, userData, { new: true });
     }
-    public deleteById(userId: string): Promise<IUser> {
+
+    public delete(userId: string): Promise<IUser> {
         return User.findByIdAndDelete(userId);
     }
 
     public getByEmail(email: string): Promise<IUser> {
         return User.findOne({ email });
+    }
+
+    public blockUser(userId: string): Promise<IUser> {
+        return User.findByIdAndUpdate(
+            userId,
+            { isActive: false },
+            { new: true },
+        );
+    }
+
+    public unblockUser(userId: string): Promise<IUser> {
+        return User.findByIdAndUpdate(
+            userId,
+            { isActive: true },
+            { new: true },
+        );
     }
 }
 

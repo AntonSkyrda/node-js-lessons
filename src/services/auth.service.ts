@@ -20,7 +20,7 @@ class AuthService {
             userId: newUser._id,
             role: newUser.role,
         });
-        await tokenRepository.create({ ...tokens, userId: newUser._id });
+        await tokenRepository.create({ ...tokens, _userId: newUser._id });
         return { user: newUser, tokens };
     }
 
@@ -41,6 +41,10 @@ class AuthService {
             user.password,
         );
 
+        if (!user.isActive) {
+            throw new ApiError("Account is not active", StatusCodes.FORBIDDEN);
+        }
+
         if (!isValidPassword) {
             throw new ApiError(
                 "Invalid email or password",
@@ -53,8 +57,8 @@ class AuthService {
             role: user.role,
         });
 
-        await tokenRepository.create({ ...tokens, userId: user._id });
-        return { user, tokens };
+        await tokenRepository.create({ ...tokens, _userId: user._id });
+        return { user: user, tokens };
     }
 }
 

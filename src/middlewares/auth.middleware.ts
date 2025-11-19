@@ -2,8 +2,9 @@ import { NextFunction, Request, Response } from "express";
 
 import { StatusCodes } from "../enums/status-codes.enum";
 import { ApiError } from "../errors/api.errors";
-import { IRefresh } from "../interfaces/token.interface";
+import { IRefresh, ITokenPayload } from "../interfaces/token.interface";
 import { tokenService } from "../services/token.service";
+import { userService } from "../services/user.service";
 
 class AuthMiddleware {
     public async checkAccessToken(
@@ -12,14 +13,14 @@ class AuthMiddleware {
         next: NextFunction,
     ) {
         try {
-            const authorizationHeder = req.headers.authorization;
-            if (!authorizationHeder) {
+            const authorizationHeader = req.headers.authorization;
+            if (!authorizationHeader) {
                 throw new ApiError(
                     "No token provided",
                     StatusCodes.UNAUTHORIZED,
                 );
             }
-            const accessToken = authorizationHeder.split(" ")[1];
+            const accessToken = authorizationHeader.split(" ")[1];
             if (!accessToken) {
                 throw new ApiError(
                     "No token provided",
@@ -34,14 +35,13 @@ class AuthMiddleware {
                 accessToken,
                 "accessToken",
             );
-
             if (!isTokenExists) {
                 throw new ApiError("Invalid token", StatusCodes.UNAUTHORIZED);
             }
             req.res.locals.tokenPayload = tokenPayload;
             next();
-        } catch (err) {
-            next(err);
+        } catch (error) {
+            next(error);
         }
     }
 
@@ -69,16 +69,34 @@ class AuthMiddleware {
                 refreshToken,
                 "refreshToken",
             );
-
             if (!isTokenExists) {
                 throw new ApiError("Invalid token", StatusCodes.FORBIDDEN);
             }
+            const isActive = await userService.isActive(tokenPayload.userId);
 
+            if (!isActive) {
+                throw new ApiError(
+                    "Account is not active",
+                    StatusCodes.FORBIDDEN,
+                );
+            }
             req.res.locals.tokenPayload = tokenPayload;
 
             next();
-        } catch (err) {
-            next(err);
+        } catch (error) {
+            next(error);
+        }
+    }
+
+    public isAdmin(req: Request, res: Response, next: NextFunction) {
+        try {
+            const { role } = req.res.locals.tokenPayload as ITokenPayload;
+            if (role !== "admin") {
+                throw new ApiError("No has permission", StatusCodes.FORBIDDEN);
+            }
+            next();
+        } catch (error) {
+            next(error);
         }
     }
 }
